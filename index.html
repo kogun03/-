@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기계과 산업안전 학습 프로그램</title>
+
+<style>
+
+body{
+    font-family:'맑은 고딕',sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:30px;
+    text-align:center;
+}
+
+.container{
+    max-width:800px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 0 15px rgba(0,0,0,0.15);
+}
+
+h1{
+    color:#1565c0;
+}
+
+#question{
+    margin:30px 0;
+    font-size:24px;
+}
+
+button{
+    border:none;
+    border-radius:10px;
+    padding:15px 30px;
+    margin:10px;
+    cursor:pointer;
+    font-size:20px;
+    transition:0.2s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.oBtn{
+    background:#4caf50;
+    color:white;
+}
+
+.xBtn{
+    background:#f44336;
+    color:white;
+}
+
+.startBtn{
+    background:#1565c0;
+    color:white;
+}
+
+#feedback{
+    margin-top:20px;
+    font-size:18px;
+    min-height:100px;
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+#quizBox{
+    display:none;
+}
+
+#result{
+    margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="startScreen">
+
+<h1>⛑️ 기계과 산업안전 학습 프로그램</h1>
+
+<h3>🥽 산업안전 OX 퀴즈</h3>
+
+<p>
+⚠️ 산업현장에서 반드시 알아야 할
+안전수칙을 재미있게 학습해보세요.
+</p>
+
+<p>
+총 20문제 / 문제당 1점 / 만점 20점
+</p>
+
+<button class="startBtn" onclick="startQuiz()">
+퀴즈 시작
+</button>
+
+</div>
+
+<div id="quizBox">
+
+<h2 id="questionNumber"></h2>
+
+<div id="question"></div>
+
+<button class="oBtn" onclick="checkAnswer(true)">
+O
+</button>
+
+<button class="xBtn" onclick="checkAnswer(false)">
+X
+</button>
+
+<div id="feedback"></div>
+
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<audio id="correctSound">
+<source src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg">
+</audio>
+
+<audio id="wrongSound">
+<source src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg">
+</audio>
+
+<script>
+
+const quizData = [
+
+{
+question:"안전모는 작업장에 들어가기 전에 착용해야 한다.",
+answer:true,
+explanation:"안전모는 낙하물과 충돌 사고로부터 머리를 보호한다."
+},
+
+{
+question:"회전 중인 선반은 손으로 만져 확인해도 된다.",
+answer:false,
+explanation:"회전 중인 기계에 손을 대면 심각한 사고가 발생할 수 있다."
+},
+
+{
+question:"보호안경은 눈을 비산물로부터 보호한다.",
+answer:true,
+explanation:"금속가루와 파편이 눈에 들어가는 것을 막아준다."
+},
+
+{
+question:"기계 점검 시 전원을 차단할 필요가 없다.",
+answer:false,
+explanation:"점검 전 전원 차단은 필수 안전수칙이다."
+},
+
+{
+question:"젖은 손으로 전기기구를 만지면 감전 위험이 증가한다.",
+answer:true,
+explanation:"물은 전기를 잘 통하므로 매우 위험하다."
+},
+
+{
+question:"안전수칙은 초보자에게만 필요하다.",
+answer:false,
+explanation:"숙련자도 항상 안전수칙을 지켜야 한다."
+},
+
+{
+question:"이상이 발견되면 즉시 보고해야 한다.",
+answer:true,
+explanation:"작은 이상도 큰 사고로 이어질 수 있다."
+},
+
+{
+question:"무거운 물건은 허리만 굽혀 들어올리는 것이 좋다.",
+answer:false,
+explanation:"무릎을 굽혀 다리 힘으로 들어야 한다."
+},
+
+{
+question:"소화기의 위치를 알고 있어야 한다.",
+answer:true,
+explanation:"화재 발생 시 신속하게 대응할 수 있다."
+},
+
+{
+question:"보호장치가 제거된 기계도 사용할 수 있다.",
+answer:false,
+explanation:"보호장치가 없는 기계는 매우 위험하다."
+},
+
+{
+question:"산업재해 예방은 모든 근로자의 책임이다.",
+answer:true,
+explanation:"안전은 모두가 함께 지켜야 한다."
+},
+
+{
+question:"통로에 자재를 적치해도 괜찮다.",
+answer:false,
+explanation:"통로 확보는 기본 안전수칙이다."
+},
+
+{
+question:"화학물질 취급 시 보호장갑을 착용해야 한다.",
+answer:true,
+explanation:"피부 손상과 화학 화상을 예방한다."
+},
+
+{
+question:"작업장에서는 장난을 쳐도 된다.",
+answer:false,
+explanation:"사소한 장난도 중대재해로 이어질 수 있다."
+},
+
+{
+question:"비상구 위치를 알고 있어야 한다.",
+answer:true,
+explanation:"비상상황 시 신속한 대피가 가능하다."
+},
+
+{
+question:"기계 정비 중에는 안전표지를 설치해야 한다.",
+answer:true,
+explanation:"다른 작업자의 오조작을 예방한다."
+},
+
+{
+question:"안전교육은 형식적이므로 중요하지 않다.",
+answer:false,
+explanation:"안전교육은 사고 예방의 핵심이다."
+},
+
+{
+question:"고소작업 시 안전벨트를 착용해야 한다.",
+answer:true,
+explanation:"추락사고를 예방하기 위한 필수 장비이다."
+},
+
+{
+question:"피복이 벗겨진 전선을 사용해도 된다.",
+answer:false,
+explanation:"감전과 화재 위험이 매우 높다."
+},
+
+{
+question:"사고 발생 시 즉시 보고하고 응급조치를 해야 한다.",
+answer:true,
+explanation:"신속한 대응은 피해를 최소화한다."
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function startQuiz(){
+
+document.getElementById("startScreen").style.display="none";
+document.getElementById("quizBox").style.display="block";
+
+showQuestion();
+}
+
+function showQuestion(){
+
+document.getElementById("feedback").innerHTML="";
+
+document.getElementById("questionNumber").innerHTML =
+`문제 ${currentQuestion+1} / ${quizData.length}`;
+
+document.getElementById("question").innerHTML =
+quizData[currentQuestion].question;
+}
+
+function checkAnswer(userAnswer){
+
+const correctAnswer = quizData[currentQuestion].answer;
+
+const feedback = document.getElementById("feedback");
+
+if(userAnswer === correctAnswer){
+
+score++;
+
+document.getElementById("correctSound").play();
+
+feedback.innerHTML =
+`
+<div class="correct">
+✅ 정답!
+</div>
+<br>
+${quizData[currentQuestion].explanation}
+`;
+
+}
+else{
+
+document.getElementById("wrongSound").play();
+
+feedback.innerHTML =
+`
+<div class="wrong">
+❌ 오답!
+</div>
+<br>
+${quizData[currentQuestion].explanation}
+`;
+
+}
+
+currentQuestion++;
+
+setTimeout(()=>{
+
+if(currentQuestion < quizData.length){
+showQuestion();
+}
+else{
+endQuiz();
+}
+
+},2000);
+
+}
+
+function endQuiz(){
+
+document.getElementById("quizBox").style.display="none";
+
+let grade="";
+
+if(score >= 18){
+grade="🏆 안전 마스터";
+}
+else if(score >= 14){
+grade="🥇 우수";
+}
+else if(score >= 10){
+grade="🥈 보통";
+}
+else{
+grade="📚 안전교육 복습 필요";
+}
+
+document.getElementById("result").innerHTML=
+`
+<h2>🎉 퀴즈 종료</h2>
+
+<h3>최종 점수 : ${score} / 20점</h3>
+
+<h3>${grade}</h3>
+
+<p>
+산업안전은 지식이 아니라 습관입니다.
+</p>
+
+<button class="startBtn" onclick="location.reload()">
+다시하기
+</button>
+`;
+
+}
+
+</script>
+
+</body>
+</html>
